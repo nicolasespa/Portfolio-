@@ -5,7 +5,7 @@ root=Path("media")
 try: order=json.loads(Path("gallery-order.json").read_text())
 except (OSError, ValueError): order={}
 def ordered(folder, extensions):
-    paths=files(folder, extensions)
+    paths=[p for p in files(folder, extensions) if url(p) not in order.get('_hidden',[])]
     ranks={name:i for i,name in enumerate(order.get(folder,[]))}
     return sorted(paths,key=lambda p:ranks.get(url(p),len(ranks)))
 def files(folder, extensions):
@@ -40,5 +40,6 @@ for p in [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in imag
             previews[url(p)]={**out,"width":im.width,"height":im.height}
     except Exception as exc:
         print(f"Preview skipped: {p}: {exc}")
+data["hidden"]=[ [url(p) for p in files(d,images) if url(p) in order.get("_hidden",[])] for d in ["color","blanco-y-negro","retratos"] ]
 data["previews"]=previews
 Path("content.js").write_text("window.portfolioContent = "+json.dumps(data,ensure_ascii=True)+";\n")
