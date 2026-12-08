@@ -40,6 +40,13 @@ for p in [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in imag
             previews[url(p)]={**out,"width":im.width,"height":im.height}
     except Exception as exc:
         print(f"Preview skipped: {p}: {exc}")
-data["hidden"]=[ [url(p) for p in files(d,images) if url(p) in order.get("_hidden",[])] for d in ["color","blanco-y-negro","retratos"] ]
+data["hidden"]=[]
+for d in ["color","blanco-y-negro","retratos"]:
+    archived=[]
+    for p in files("papelera/"+d,images):
+        canonical=url(root/d/p.name)
+        archived.append(canonical)
+        if url(p) in previews: previews[canonical]=previews[url(p)]
+    data["hidden"].append(sorted(set(archived+[url(p) for p in files(d,images) if url(p) in order.get("_hidden",[])])))
 data["previews"]=previews
 Path("content.js").write_text("window.portfolioContent = "+json.dumps(data,ensure_ascii=True)+";\n")
