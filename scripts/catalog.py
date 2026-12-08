@@ -16,7 +16,7 @@ portraits=files("autorretrato",images)
 grades={}
 for p in files("color-grading",images):
     stem=p.stem.lower()
-    for suffix,key in [("-before","before"),("-after","after"),("-antes","before"),("-despues","after")]:
+    for suffix,key in [("-before","before"),("-after","after"),("-antes","before"),("-despues","after"),(" before","before"),(" after","after"),(" antes","before"),(" despues","after")]:
         if stem.endswith(suffix): grades.setdefault(stem[:-len(suffix)],{})[key]=url(p)
 data=dict(portrait=url(portraits[0]) if portraits else "",galleries=[[url(p) for p in ordered(d,images)] for d in ["color","blanco-y-negro","retratos"]],films=[url(p) for p in files("motion",{".mp4",".webm",".mov"})],grades=[grades[k] for k in sorted(grades) if len(grades[k])==2])
 from PIL import Image, ImageOps
