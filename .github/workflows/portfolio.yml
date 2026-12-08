@@ -23,8 +23,31 @@ jobs:
         run: python3 -m pip install Pillow
       - name: Generate media catalog
         run: python3 scripts/catalog.py
+      - name: Stage public website
+        run: |
+          python3 - <<'PY'
+          import json, shutil
+          from pathlib import Path
+          from urllib.parse import unquote
+          data = json.loads(Path("content.js").read_text().split("=",1)[1].strip().rstrip(";"))
+          dest = Path("_site")
+          dest.mkdir(exist_ok=True)
+          paths = {"index.html", "studio.html", "content.js", "gallery-order.json"}
+          paths.update(p for g in data["galleries"] for p in g)
+          paths.update(data["films"])
+          paths.update(p for g in data["grades"] for p in g.values())
+          if data["portrait"]: paths.add(data["portrait"])
+          for p in Path("previews").glob("*"): paths.add(str(p))
+          for name in paths:
+              p = Path(unquote(name))
+              if p.is_file():
+                  target = dest / p
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(p, target)
+          PY
+          du -sh _site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - uses: actions/deploy-pages@v4
         id: deploy
