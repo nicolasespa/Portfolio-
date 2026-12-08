@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Install image optimizer
+        run: python3 -m pip install Pillow
       - name: Generate media catalog
         run: python3 scripts/catalog.py
       - uses: actions/upload-pages-artifact@v3
